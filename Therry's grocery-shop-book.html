@@ -1,0 +1,57 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Grocery shop book</title>
+<meta name="claude:search" content="A sales and stock book for a small grocery shop. Tap the minus button for each item sold and the stock and today’s money update. Also called a stock tracker or point of sale counter.">
+<style>
+:root{box-sizing:border-box;--bg:#fff;--fg:#14241b;--mu:#5d6d63;--ln:#d8e0da;--g:#1f6b41;--w:#b3261e;color-scheme:light;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101813;--fg:#eaf2ec;--mu:#9db0a3;--ln:#2b3a30;--g:#3f9e68;--w:#ff8a80;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101813;--fg:#eaf2ec;--mu:#9db0a3;--ln:#2b3a30;--g:#3f9e68;--w:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif;padding:12px;max-width:640px;margin:auto}
+h1{font-size:20px;margin:0}#tot{position:sticky;top:env(safe-area-inset-top,0);background:var(--bg);padding:8px 0;border-bottom:2px solid var(--g);font-size:18px}
+input,button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:8px}
+#q{width:100%;margin:8px 0}.r{border-bottom:1px solid var(--ln);padding:8px 0;display:flex;gap:8px;align-items:center}.r>div{flex:1}small{color:var(--mu);display:block}.low{color:var(--w)}
+.m{background:var(--g);color:#fff;border:0;width:64px;height:52px;font-size:28px}button:disabled{opacity:.35}
+.f{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:6px 0}.f input{width:100%}label{font-size:12px;color:var(--mu)}
+</style>
+<h1>Grocery shop book</h1><div id="tot"></div><input id="q" placeholder="Search item">
+<div id="list"></div><p><button id="add">Add item</button></p><h2 style="font-size:17px">Past days</h2><div id="hist"></div>
+<script>
+const names="Sugar 1kg,Sugar 500g,Salt 500g,Maize flour 5kg,Wheat flour 1kg,Rice 1kg,Beans 1kg,TopSoy soya pieces,Bela spaghetti,Cooking oil 500ml,Cooking oil 1L,Blue Band,Peanut butter,Eggs,Bread,Buns,Biscuits,Custard creams,Coconut cookies,Gluco biscuits,Milk biscuits,Gem biscuits,Glucose biscuits,Sweets (Janus),Lollipops,Gum (Gogo),Bubble gum,Tomato sauce,Frooty orange (big),Sobo orange 2L,Sobo pineapple 2L,Enjoy juice (big),Enjoy juice (small),Tropical juice,Super Maheu,Happy juice,Mojo,Coca-Cola,Fanta,Yonse-Bo,Malti,Energy Drink,Ukwaju,Dzalanyama water (small),Dzalanyama water 2L,Dzalanyama water 5L,First Choice long life milk,Milk 500ml,Tea bags,Washing soap,Washing powder,Salt 2kg,Noodies noodles,Planet Rings,Kamba Puffs,Shortbread butter cookies,Lifebuoy soap,Protex soap,Dettol soap,Nirma soap,Niceone washing powder,Boom dishwashing liquid,Xtra dishwashing liquid,Morning Fresh paste,Pine gel,Boom toilet cleaner,Boom cream cleaner,Boom blue detergent paste,Dawn Men lotion,Body Care lotion,Colgate toothpaste,Vaseline Blue Seal,Stayfree pads,Diapers,Toilet roll,Matches,Candles,Batteries,Charcoal,Shower to Shower roll-on,Raid insect killer 300ml,Skala papaya,Skala carrot,Skala blue,Euromax razor blades,Mosquito coils,Toothbrush,Phunzira exercise book,A4 book 72 pages,A4 book 192 pages,BIC pens,Airtime,Kucha kombucha (alcoholic),Ginger kombucha (alcoholic),Rally ginger kombucha,Diana wine,Azam Embe mango,Wanga naks,Popzee Puffs,Ricoffy 100g,Vega spaghetti,Clere body lotion,Purity body lotion,Dawn body lotion,Skala men petroleum jelly,Vestline,Clere glycerine,V Care 50ml,Boom washing powder,U-Fresh soap,Big soap";
+let items=names.split(",").map(n=>({n,s:0,p:0,b:0})),days={},open=-1;
+try{const d=JSON.parse(localStorage.getItem("shop"));if(d){items=d.items;days=d.days}}catch(e){}
+(()=>{const ren={Margarine:"Blue Band",Sweets:"Sweets (Janus)"};
+items.forEach(x=>{const n=ren[x.n];if(n&&!items.some(y=>y.n==n)){Object.values(days).forEach(d=>{if(d.log[x.n]){d.log[n]=d.log[x.n];delete d.log[x.n]}});x.n=n}});
+items=items.filter(x=>!["Curry powder","Stock cubes","Tinned fish"].includes(x.n));
+["Peanut butter",..."Biscuits,Custard creams,Coconut cookies,Gluco biscuits,Milk biscuits,Gem biscuits,Glucose biscuits,Sweets (Janus),Lollipops,Gum (Gogo),Bubble gum".split(",")].forEach(n=>{if(!items.some(x=>x.n==n))items.push({n,s:0,p:0,b:0})})})();
+(()=>{items=items.filter(x=>!["Soft drink","Bottled water","Juice"].includes(x.n)||x.s>0||x.p>0||Object.values(days).some(y=>y.log[x.n]));
+"Frooty orange (big),Sobo orange 2L,Sobo pineapple 2L,Enjoy juice (big),Enjoy juice (small),Tropical juice,Super Maheu,Happy juice,Mojo,Coca-Cola,Fanta,Yonse-Bo,Malti,Energy Drink,Ukwaju,Dzalanyama water (small),Dzalanyama water 2L,Dzalanyama water 5L,First Choice long life milk".split(",").forEach(n=>{if(!items.some(x=>x.n==n))items.push({n,s:0,p:0,b:0})})})();
+(()=>{Object.entries({"Toothpaste": "Colgate toothpaste", "Tissue": "Toilet roll", "Sanitary pads": "Stayfree pads", "Pens": "BIC pens"}).forEach(([a,n])=>{const x=items.find(y=>y.n==a);if(x&&!items.some(y=>y.n==n)){Object.values(days).forEach(d=>{if(d.log[a]){d.log[n]=d.log[a];delete d.log[a]}});x.n=n}});
+items=items.filter(x=>x.n!="Exercise books"||x.s>0||x.p>0||Object.values(days).some(y=>y.log[x.n]));
+"Shower to Shower roll-on,Raid insect killer 300ml,Skala papaya,Skala carrot,Skala blue,Euromax razor blades,Mosquito coils,Toothbrush,Phunzira exercise book,A4 book 72 pages,A4 book 192 pages".split(",").forEach(n=>{if(!items.some(x=>x.n==n))items.push({n,s:0,p:0,b:0})})})();
+(()=>{Object.entries({"Spaghetti": "Bela spaghetti", "Soya pieces": "TopSoy soya pieces"}).forEach(([a,n])=>{const x=items.find(y=>y.n==a);if(x&&!items.some(y=>y.n==n)){Object.values(days).forEach(d=>{if(d.log[a]){d.log[n]=d.log[a];delete d.log[a]}});x.n=n}});
+items=items.filter(x=>x.n!="Bath soap"||x.s>0||x.p>0||Object.values(days).some(y=>y.log[x.n]));
+"Salt 2kg,Noodies noodles,Planet Rings,Kamba Puffs,Shortbread butter cookies,Lifebuoy soap,Protex soap,Dettol soap,Nirma soap,Niceone washing powder,Boom dishwashing liquid,Xtra dishwashing liquid,Morning Fresh paste,Pine gel,Boom toilet cleaner,Boom cream cleaner,Boom blue detergent paste,Dawn Men lotion,Body Care lotion".split(",").forEach(n=>{if(!items.some(x=>x.n==n))items.push({n,s:0,p:0,b:0})})})();
+(()=>{const x=items.find(y=>y.n=="Puffs");if(x&&!items.some(y=>y.n=="Kamba Puffs")){Object.values(days).forEach(d=>{if(d.log.Puffs){d.log["Kamba Puffs"]=d.log.Puffs;delete d.log.Puffs}});x.n="Kamba Puffs"}
+"Kucha kombucha (alcoholic),Ginger kombucha (alcoholic),Rally ginger kombucha,Diana wine,Azam Embe mango,Wanga naks,Popzee Puffs,Ricoffy 100g,Vega spaghetti".split(",").forEach(n=>{if(!items.some(x=>x.n==n))items.push({n,s:0,p:0,b:0})})})();
+(()=>{Object.entries({"Nicbo washing powder": "Niceone washing powder", "Petroleum jelly": "Vaseline Blue Seal"}).forEach(([a,n])=>{const x=items.find(y=>y.n==a);if(x&&!items.some(y=>y.n==n)){Object.values(days).forEach(d=>{if(d.log[a]){d.log[n]=d.log[a];delete d.log[a]}});x.n=n}});
+items=items.filter(x=>x.n!="Body lotion"||x.s>0||x.p>0||Object.values(days).some(y=>y.log[x.n]));
+"Clere body lotion,Purity body lotion,Dawn body lotion,Skala men petroleum jelly,Vestline,Clere glycerine,V Care 50ml,Boom washing powder,U-Fresh soap,Big soap".split(",").forEach(n=>{if(!items.some(x=>x.n==n))items.push({n,s:0,p:0,b:0})})})();
+const $=i=>document.getElementById(i),mk=v=>"MK "+v.toLocaleString("en"),today=()=>new Date().toLocaleDateString("en-CA");
+const day=()=>days[today()]||(days[today()]={q:{},m:0,pr:0,c:0,log:{}});
+function save(){try{localStorage.setItem("shop",JSON.stringify({items,days}))}catch(e){}}
+function el(t,p,txt,c){const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;p.append(e);return e}
+function sell(x){const d=day(),l=d.log[x.n]||(d.log[x.n]=[]);l.push([x.p,x.p-x.b]);x.s--;d.c++;d.m+=x.p;d.pr+=x.p-x.b;save();draw()}
+function undo(x){const d=day(),[p,pr]=d.log[x.n].pop();x.s++;d.c--;d.m-=p;d.pr-=pr;save();draw()}
+function draw(){const d=day();$("tot").textContent=`Today: ${d.c} sold, ${mk(d.m)} (profit ${mk(d.pr)})`;
+const L=$("list");L.textContent="";const q=$("q").value.toLowerCase();
+items.map((x,i)=>[x,i]).sort((a,b)=>a[0].n.localeCompare(b[0].n)).forEach(([x,i])=>{if(!x.n.toLowerCase().includes(q))return;const r=el("div",L,null,"r"),t=el("div",r);el("b",t,x.n);
+const n=(d.log[x.n]||[]).length;el("small",t,`${x.s} left, ${mk(x.p)}, ${n} sold today`,x.s<=3?"low":"");
+el("button",r,"Edit").onclick=()=>{open=open==i?-1:i;draw()};
+const u=el("button",r,"Undo");u.disabled=!n;u.onclick=()=>undo(x);
+const m=el("button",r,"−","m");m.setAttribute("aria-label","Sell one "+x.n);m.disabled=x.s<1||x.p<=0;m.onclick=()=>sell(x);
+if(open==i){const f=el("div",L,null,"f");[["s","Stock"],["p","Selling price"],["b","Buying price"]].forEach(([k,h])=>{const lb=el("label",f,h),inp=el("input",lb);inp.type="number";inp.min=0;inp.value=x[k];inp.onchange=()=>{x[k]=Math.max(0,+inp.value||0);save();draw()}})}});
+const H=$("hist");H.textContent="";Object.keys(days).filter(k=>k!=today()&&days[k].c).sort().reverse().forEach(k=>el("small",H,`${k}: ${days[k].c} sold, ${mk(days[k].m)}, profit ${mk(days[k].pr)}`))}
+$("q").oninput=draw;
+$("add").onclick=()=>{items.push({n:"New item "+(items.length+1),s:0,p:0,b:0});$("q").value="";open=items.length-1;draw();
+const f=$("list").querySelector(".f"),lb=el("label",f,"Name"),inp=el("input",lb);inp.onchange=()=>{const v=inp.value.trim();if(v&&!items.some(y=>y.n==v)){items[open].n=v;save();draw()}};inp.focus()};
+draw();
+</script>
